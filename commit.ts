@@ -184,6 +184,13 @@ function buildResultOutput(stdout: string, stderr: string): string {
 	return [stdout.trim(), stderr.trim()].filter(Boolean).join("\n\n") || "(no output)";
 }
 
+function firstOutputLine(stdout: string, stderr: string): string | undefined {
+	return [stdout, stderr]
+		.flatMap((text) => text.split("\n"))
+		.map((line) => line.trim())
+		.find(Boolean);
+}
+
 export default function (pi: ExtensionAPI) {
 	pi.registerCommand("commit", {
 		description: "Generate, review, and create a git commit from staged changes (optional args = extra context)",
@@ -275,11 +282,12 @@ export default function (pi: ExtensionAPI) {
 				return;
 			}
 
-			await showDialog(
-				ctx,
-				"Commit created",
-				`${useSummaryMode ? "Generated from staged summary mode because the diff was large.\n\n" : ""}Commit message:\n${finalMessage}\n\nGit output:\n${output}`,
-				"success",
+			const shortOutput = firstOutputLine(result.stdout, result.stderr);
+			ctx.ui.notify(
+				shortOutput
+					? `${useSummaryMode ? "Committed from summary mode" : "Committed"} · ${shortOutput}`
+					: `${useSummaryMode ? "Committed from summary mode: " : "Committed: "}${finalMessage.split("\n")[0]}`,
+				"info",
 			);
 		},
 	});
