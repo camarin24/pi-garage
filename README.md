@@ -18,6 +18,16 @@ Adds a `/commit` command that:
 - falls back to staged summaries when the diff is too large
 - restores the draft to the editor if `git commit` fails
 
+### `branch.ts`
+Adds a `/branch` command that:
+
+- reads your local git changes (staged, unstaged, and untracked file names)
+- asks the current Pi model to generate a branch name like `feat/foo-bar`
+- opens the draft in Pi's editor so you can tweak it
+- asks for approval before running `git checkout -b <name>`
+- validates the branch name first
+- restores the draft flow if branch creation fails
+
 ## Usage
 
 Put extensions in one of Pi's auto-loaded locations:
@@ -38,11 +48,19 @@ For the commit helper:
 /commit include migration context
 ```
 
+For the branch helper:
+
+```text
+/branch
+/branch this is for payout receipt generation
+```
+
 ## Notes
 
 - `/commit` uses **staged** changes only
-- it requires interactive mode
-- it uses the **currently selected Pi model** to generate the draft message
+- `/branch` uses your current local changes plus optional extra context
+- both commands require interactive mode
+- both commands use the **currently selected Pi model** to generate the draft
 
 ## Why this repo exists
 
